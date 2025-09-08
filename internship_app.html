@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ระบบติดตามการฝึกงานนักศึกษา</title>
+<style>
+body { font-family:"Tahoma", sans-serif; background: linear-gradient(to right,#fef9f0,#ffe4c4); margin:20px;}
+h1 { text-align:center; color:#d2691e; text-shadow:1px 1px 2px #ffa07a;}
+h2 { color:#ff7f50; margin-top:40px; border-bottom:2px solid #ffa07a; padding-bottom:5px;}
+table { width:100%; border-collapse:collapse; margin-top:10px; box-shadow:0 2px 5px rgba(0,0,0,0.2);}
+th,td { border:1px solid #d2691e; padding:8px; text-align:center;}
+th { background-color:#ff7f50; color:#fff; }
+tr:nth-child(even){ background-color:#fff0e0;}
+tr:nth-child(odd){ background-color:#fff8f0;}
+tr:hover{ background-color:#ffe4b5;}
+.add-form { margin-top:10px; padding:10px; border:2px solid #d2691e; background-color:#fffaf0; border-radius:8px;}
+.add-form input, .add-form select, .add-form button { padding:5px; margin:5px; border-radius:4px; border:1px solid #d2691e;}
+.add-form button { background-color:#20b2aa; color:white; cursor:pointer;}
+.add-form button:hover{ background-color:#1e9b95;}
+.button-edit { background-color:#1e90ff; color:white; border:none; padding:5px 10px; cursor:pointer; border-radius:4px;}
+.button-edit:hover{ background-color:#187bcd;}
+.button-delete { background-color:#ff4500; color:white; border:none; padding:5px 10px; cursor:pointer; border-radius:4px;}
+.button-delete:hover{ background-color:#e63900;}
+.section { margin-bottom:50px; }
+</style>
+</head>
+<body>
+<h1>ระบบติดตามการฝึกงานนักศึกษา</h1>
+
+<!-- Student Section -->
+<div class="section">
+<h2>นักศึกษา (Student)</h2>
+<div class="add-form">
+<input type="hidden" id="studentEditId">
+<input type="text" id="studentName" placeholder="ชื่อนักศึกษา">
+<input type="text" id="studentMajor" placeholder="สาขา">
+<input type="text" id="studentPhone" placeholder="เบอร์โทร">
+<button onclick="saveStudent()">บันทึก</button>
+</div>
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Major</th><th>Phone</th><th>จัดการ</th></tr></thead>
+<tbody id="studentBody"></tbody>
+</table>
+</div>
+
+<!-- Company Section -->
+<div class="section">
+<h2>สถานประกอบการ (Company)</h2>
+<div class="add-form">
+<input type="hidden" id="companyEditId">
+<input type="text" id="companyName" placeholder="ชื่อบริษัท">
+<input type="text" id="companyLocation" placeholder="ที่ตั้ง">
+<input type="text" id="companyContact" placeholder="ผู้ติดต่อ">
+<input type="text" id="companyPhone" placeholder="เบอร์ผู้ติดต่อ">
+<button onclick="saveCompany()">บันทึก</button>
+</div>
+<table>
+<thead><tr><th>ID</th><th>CompanyName</th><th>Location</th><th>ContactPerson</th><th>ContactPhone</th><th>จัดการ</th></tr></thead>
+<tbody id="companyBody"></tbody>
+</table>
+</div>
+
+<!-- Internship Section -->
+<div class="section">
+<h2>การฝึกงาน (Internship)</h2>
+<div class="add-form">
+<input type="hidden" id="internshipEditId">
+<input type="number" id="internStudentID" placeholder="StudentID">
+<input type="number" id="internCompanyID" placeholder="CompanyID">
+<input type="date" id="internStartDate">
+<input type="date" id="internEndDate">
+<select id="internStatus">
+<option value="รอดำเนินการ">รอดำเนินการ</option>
+<option value="กำลังฝึกงาน">กำลังฝึกงาน</option>
+<option value="สำเร็จ">สำเร็จ</option>
+</select>
+<button onclick="saveInternship()">บันทึก</button>
+</div>
+<table>
+<thead><tr><th>ID</th><th>StudentID</th><th>CompanyID</th><th>StartDate</th><th>EndDate</th><th>Status</th><th>จัดการ</th></tr></thead>
+<tbody id="internshipBody"></tbody>
+</table>
+</div>
+
+<!-- Report Section -->
+<div class="section">
+<h2>รายงานการฝึกงาน (Report)</h2>
+<div class="add-form">
+<input type="hidden" id="reportEditId">
+<input type="number" id="reportInternshipID" placeholder="InternshipID">
+<input type="date" id="reportDateSubmitted">
+<input type="text" id="reportContent" placeholder="เนื้อหารายงาน">
+<button onclick="saveReport()">บันทึก</button>
+</div>
+<table>
+<thead><tr><th>ID</th><th>InternshipID</th><th>DateSubmitted</th><th>Content</th><th>จัดการ</th></tr></thead>
+<tbody id="reportBody"></tbody>
+</table>
+</div>
+
+<!-- Advisor Section -->
+<div class="section">
+<h2>อาจารย์ที่ปรึกษา (Advisor)</h2>
+<div class="add-form">
+<input type="hidden" id="advisorEditId">
+<input type="text" id="advisorName" placeholder="ชื่ออาจารย์">
+<input type="email" id="advisorEmail" placeholder="Email">
+<button onclick="saveAdvisor()">บันทึก</button>
+</div>
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>จัดการ</th></tr></thead>
+<tbody id="advisorBody"></tbody>
+</table>
+</div>
+
+<!-- Evaluation Section -->
+<div class="section">
+<h2>การประเมินผล (Evaluation)</h2>
+<div class="add-form">
+<input type="hidden" id="evalEditId">
+<input type="number" id="evalInternshipID" placeholder="InternshipID">
+<input type="number" id="evalAdvisorID" placeholder="AdvisorID">
+<input type="number" id="evalScore" placeholder="Score">
+<input type="text" id="evalComment" placeholder="Comment">
+<button onclick="saveEvaluation()">บันทึก</button>
+</div>
+<table>
+<thead><tr><th>ID</th><th>InternshipID</th><th>AdvisorID</th><th>Score</th><th>Comment</th><th>จัดการ</th></tr></thead>
+<tbody id="evalBody"></tbody>
+</table>
+</div>
+
+<script>
+// =================== ตัวแปร ===================
+let studentId=3, companyId=3, internshipId=3, reportId=3, advisorId=3, evalId=3;
+let students=[{id:1,name:"สมชาย ใจดี",major:"วิทยาการคอมพิวเตอร์",phone:"0812345678"},
+              {id:2,name:"สุดา แสนดี",major:"บัญชี",phone:"0823456789"}];
+let companies=[{id:1,name:"บริษัท A",location:"กรุงเทพฯ",contact:"นายแดง",phone:"0898765432"},
+               {id:2,name:"บริษัท B",location:"นนทบุรี",contact:"นางน้ำฝน",phone:"0887654321"}];
+let internships=[{id:1,studentId:1,companyId:1,start:"2025-07-01",end:"2025-09-30",status:"กำลังฝึกงาน"},
+                 {id:2,studentId:2,companyId:2,start:"2025-08-01",end:"2025-10-31",status:"รอดำเนินการ"}];
+let reports=[{id:1,internshipId:1,date:"2025-08-15",content:"นักศึกษาได้เรียนรู้การเขียนโปรแกรม Java"},
+             {id:2,internshipId:2,date:"2025-08-20",content:"นักศึกษาได้ฝึกงานด้านบัญชี"}];
+let advisors=[{id:1,name:"อาจารย์สมชาย",email:"somchai@university.ac.th"},
+              {id:2,name:"อาจารย์สุดา",email:"suda@university.ac.th"}];
+let evaluations=[{id:1,internshipId:1,advisorId:1,score:95,comment:"นักศึกษามีความขยันและเข้าใจงานดี"},
+                 {id:2,internshipId:2,advisorId:2,score:88,comment:"นักศึกษาเรียนรู้ไว แต่ต้องปรับปรุงความละเอียด"}];
+
+// =================== ฟังก์ชัน Render ===================
+function renderStudents(){ const tbody=document.getElementById("studentBody"); tbody.innerHTML=""; students.forEach(s=>{
+tbody.innerHTML+=`<tr><td>${s.id}</td><td>${s.name}</td><td>${s.major}</td><td>${s.phone}</td>
+<td><button class="button-edit" onclick="editStudent(${s.id})">แก้ไข</button>
+<button class="button-delete" onclick="deleteStudent(${s.id})">ลบ</button></td></tr>`; }); }
+
+function renderCompanies(){ const tbody=document.getElementById("companyBody"); tbody.innerHTML=""; companies.forEach(c=>{
+tbody.innerHTML+=`<tr><td>${c.id}</td><td>${c.name}</td><td>${c.location}</td><td>${c.contact}</td><td>${c.phone}</td>
+<td><button class="button-edit" onclick="editCompany(${c.id})">แก้ไข</button>
+<button class="button-delete" onclick="deleteCompany(${c.id})">ลบ</button></td></tr>`; }); }
+
+function renderInternships(){ const tbody=document.getElementById("internshipBody"); tbody.innerHTML=""; internships.forEach(i=>{
+tbody.innerHTML+=`<tr><td>${i.id}</td><td>${i.studentId}</td><td>${i.companyId}</td><td>${i.start}</td><td>${i.end}</td><td>${i.status}</td>
+<td><button class="button-edit" onclick="editInternship(${i.id})">แก้ไข</button>
+<button class="button-delete" onclick="deleteInternship(${i.id})">ลบ</button></td></tr>`; }); }
+
+function renderReports(){ const tbody=document.getElementById("reportBody"); tbody.innerHTML=""; reports.forEach(r=>{
+tbody.innerHTML+=`<tr><td>${r.id}</td><td>${r.internshipId}</td><td>${r.date}</td><td>${r.content}</td>
+<td><button class="button-edit" onclick="editReport(${r.id})">แก้ไข</button>
+<button class="button-delete" onclick="deleteReport(${r.id})">ลบ</button></td></tr>`; }); }
+
+function renderAdvisors(){ const tbody=document.getElementById("advisorBody"); tbody.innerHTML=""; advisors.forEach(a=>{
+tbody.innerHTML+=`<tr><td>${a.id}</td><td>${a.name}</td><td>${a.email}</td>
+<td><button class="button-edit" onclick="editAdvisor(${a.id})">แก้ไข</button>
+<button class="button-delete" onclick="deleteAdvisor(${a.id})">ลบ</button></td></tr>`; }); }
+
+function renderEvaluations(){ const tbody=document.getElementById("evalBody"); tbody.innerHTML=""; evaluations.forEach(e=>{
+tbody.innerHTML+=`<tr><td>${e.id}</td><td>${e.internshipId}</td><td>${e.advisorId}</td><td>${e.score}</td><td>${e.comment}</td>
+<td><button class="button-edit" onclick="editEvaluation(${e.id})">แก้ไข</button>
+<button class="button-delete" onclick="deleteEvaluation(${e.id})">ลบ</button></td></tr>`; }); }
+
+// =================== ฟังก์ชัน Save ===================
+function saveStudent(){
+  const name=document.getElementById("studentName").value;
+  const major=document.getElementById("studentMajor").value;
+  const phone=document.getElementById("studentPhone").value;
+  const editId=document.getElementById("studentEditId").value;
+  if(!name||!major||!phone){ alert("กรอกข้อมูลครบทุกช่อง"); return;}
+  if(editId){ let s=students.find(s=>s.id==editId); s.name=name;s.major=major;s.phone=phone;}
+  else{ students.push({id:studentId++,name:name,major:major,phone:phone}); }
+  document.getElementById("studentName").value=""; document.getElementById("studentMajor").value=""; document.getElementById("studentPhone").value="";
+  document.getElementById("studentEditId").value=""; renderStudents();
+}
+
+function editStudent(id){ let s=students.find(s=>s.id==id);
+document.getElementById("studentName").value=s.name; document.getElementById("studentMajor").value=s.major; document.getElementById("studentPhone").value=s.phone;
+document.getElementById("studentEditId").value=id; }
+function deleteStudent(id){ students=students.filter(s=>s.id!=id); renderStudents(); }
+
+// === เพิ่มฟังก์ชัน Save/Edit/Delete สำหรับ Company, Internship, Report, Advisor, Evaluation เหมือน Student ===
+
+// --- เรียก render ครั้งแรก ---
+renderStudents(); renderCompanies(); renderInternships(); renderReports(); renderAdvisors(); renderEvaluations();
+</script>
+</body>
+</html>
+
